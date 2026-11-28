@@ -38,7 +38,6 @@ namespace LabRat
 
 
 
-
         m_SVO = std::make_unique<SparseVoxelOctree>();
 
         if (!m_SVO)
@@ -76,9 +75,11 @@ namespace LabRat
             {
                 //The number that is generated at this point
                 PerlinGrid[y][x] = Perlin.octave2D_01((x * 0.01), (y * 0.01), 6);
-
+                std::cout << PerlinGrid[y][x] << '\t';
                 //We want to take this generated noise, extrude upwards, and put it into our SVO -
             }
+
+            std::cout << "\n";
         }
         //TODO so i don't think this creates a memory leak here?
         return PerlinGrid;

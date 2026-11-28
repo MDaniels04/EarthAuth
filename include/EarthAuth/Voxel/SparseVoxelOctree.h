@@ -58,11 +58,18 @@ namespace LabRat
         /*Create an SVO from an input grid*/
         auto CreateSVOFromInputGrid(double** InputGrid) -> bool;
 
+        
     protected:
 
 
-        /*Current dimension of the "grid" this SVO describes*/
+        /*
+         *Current dimension of the "grid" this SVO describes - this is euclidean distance from the centre - i.e.: the largest single axis direction
+         * we can be in before we need to grow the octree to describe a greater area
+         */
         int m_GridDimension;
+
+        /*How deep is the octree?*/
+        int m_OctreeDepth;
 
         /*Calculate if a given point coord lies currently within the bounds of our SVO*/
         auto IsPointInBounds(const int x, const int y, const int z) -> bool;
@@ -79,12 +86,11 @@ namespace LabRat
         /*The root node of our SVO - where everything peels off from*/
         FSVO_Node* m_SVORootNode;
 
+        auto Interleave3(uint32_t x, uint32_t y, uint32_t z) -> uint64_t;
 
-        auto Interleave3(int x, int y, int z) -> int;
+        auto Interleave_two0(uint32_t in) -> uint64_t;
 
-        auto Interleave_two0(int in) -> int;
-
-        /*Insert a voxel value at the given index...*/
+        /*Insert a voxel value at the given index, creating nodes if necessary for them to exist*/
         auto Insert(size_t ind, float val) -> void;
 
 
