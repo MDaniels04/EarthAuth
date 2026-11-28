@@ -41,10 +41,14 @@ namespace LabRat
         m_SVORootNode = new FSVO_Node();
 
 
-        /*See the comment after the beginning of the y for loop - we calc how much we need to offset by to avoid repeating indicies*/
-        const unsigned int YStrideOffset = (4 * (TerrainManager::GetGridSize())) -4;
 
-        const unsigned int ZStrideOffset = (8 * (TerrainManager::GetGridSize()) -2);
+        //Calculated relationship between grid size and y offset to
+        //prevent looping : y = 4x -4, where y is amount to offset and x is grid size.
+        //Multiply that by the YStride (for how many offsets needed)
+        const unsigned int YStrideOffset = 4 * TerrainManager::GetGridSize() - 4;
+        //As above, y = 8x - 2
+        const unsigned int ZStrideOffset = 8 * TerrainManager::GetGridSize() - 2;
+
         //TODO could get sizeof InputGrid instead of relying on this static func? Would that be more efficient?
         for (int z_ind = 0; z_ind < TerrainManager::GetGridSize(); ++z_ind) {
 
@@ -62,6 +66,10 @@ namespace LabRat
 
                 for (int x_ind = 0; x_ind < TerrainManager::GetGridSize(); ++x_ind)
                 {
+
+
+                    //TODO ATM WE ARE JUST TIGHTLY FILLING AS THIS IS EASY TO DEBUG
+                    //WE WILL START THE CRITEIRA ONCE WE HAVE CONF THAT ALL SVO ALGOS ARE WORKING AS INTENDED
 
                     //Before we actually fill out a node, we want to establish if this is a node thats empty or full
 
@@ -113,16 +121,18 @@ namespace LabRat
                     //Using the output of this, we can figure out where in the SVO this node needs t
 
                     //TODO this is less efficient than the bit mask and shift way that was done before, but works
-
-                    const uint64_t Ind = (ZNorm * 1 + YNorm * 2 + XNorm * 4)+ (YStride * YStrideOffset) + (ZStride * ZStrideOffset);
+                    //TODO Again, surely this could be neater? is there some more obvious trend ive missed by looking at this from
+                    //TODO the "fix this func" viewpoint rather than top down again?
+                    const uint64_t Ind =
+                        (ZNorm * 1 + YNorm * 2 + XNorm * 4)+
+                            (YStride * YStrideOffset) +
+                            (ZStride * ZStrideOffset);
 
                     //So this node will tell us where to go, by using the MSB of the octal number to essentially
                     //tell which node we want to delve into...
 
 
                     Insert(Ind, Val);
-
-
                 }
             }
         }
@@ -169,38 +179,40 @@ namespace LabRat
     //NEW method of calculating an index for
 
 
-    auto SparseVoxelOctree::Interleave3(uint32_t x, uint32_t y, uint32_t z) -> uint64_t
-    {
+    // auto SparseVoxelOctree::Interleave3(uint32_t x, uint32_t y, uint32_t z) -> uint64_t
+    // {
+    //
+    //     return (Interleave_two0(x) << 2) | (Interleave_two0(y) << 1) | Interleave_two0(z);
+    // }
+    //
+    // // interleaves a given number with two zero-bits after each input bit
+    // // the first insertion occurs between the least significant bit and the next higher bit
+    // auto SparseVoxelOctree::Interleave_two0(uint32_t in) -> uint64_t
+    // {
+    //     //https://eisenwave.github.io/voxel-compression-docs/svo/construction.html
+    //
+    //     //TODO reliance on magic numbers here is a bit iffy
+    //     constexpr size_t numInputs = 3;
+    //     constexpr uint64_t masks[] = {
+    //         0x9249'2492'4924'9249,
+    //         0x30C3'0C30'C30C'30C3,
+    //         0xF00F'00F0'0F00'F00F,
+    //         0x00FF'0000'FF00'00FF,
+    //         0xFFFF'0000'0000'FFFF
+    //       };
+    //
+    //     uint64_t n = in;
+    //     for (int i = 4; i != 1; --i) {
+    //         const auto shift = (numInputs - 1) * (1 << i);
+    //         n |= n << shift;
+    //         n &= masks[i];
+    //     }
+    //
+    //     return n;
+    //
+    // }
 
-        return (Interleave_two0(x) << 2) | (Interleave_two0(y) << 1) | Interleave_two0(z);
-    }
 
-    // interleaves a given number with two zero-bits after each input bit
-    // the first insertion occurs between the least significant bit and the next higher bit
-    auto SparseVoxelOctree::Interleave_two0(uint32_t in) -> uint64_t
-    {
-        //https://eisenwave.github.io/voxel-compression-docs/svo/construction.html
-
-        //TODO reliance on magic numbers here is a bit iffy
-        constexpr size_t numInputs = 3;
-        constexpr uint64_t masks[] = {
-            0x9249'2492'4924'9249,
-            0x30C3'0C30'C30C'30C3,
-            0xF00F'00F0'0F00'F00F,
-            0x00FF'0000'FF00'00FF,
-            0xFFFF'0000'0000'FFFF
-          };
-
-        uint64_t n = in;
-        for (int i = 4; i != 1; --i) {
-            const auto shift = (numInputs - 1) * (1 << i);
-            n |= n << shift;
-            n &= masks[i];
-        }
-
-        return n;
-
-    }
     auto SparseVoxelOctree::ClearSVO(FSVO_Node* Node) -> void
     {
 
@@ -231,6 +243,9 @@ namespace LabRat
 
         const size_t BranchNum = (ind >> 3) & 0b111;
         auto &branch = m_SVORootNode->m_Children[BranchNum]; // use upper digit to get branch
+
+
+        const size_t BranchNumToo = (BranchNum >> 2) & 0b111;
 
         if (!branch)
             branch = new FSVO_Node();

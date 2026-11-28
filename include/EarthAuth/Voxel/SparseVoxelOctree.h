@@ -86,9 +86,9 @@ namespace LabRat
         /*The root node of our SVO - where everything peels off from*/
         FSVO_Node* m_SVORootNode;
 
-        auto Interleave3(uint32_t x, uint32_t y, uint32_t z) -> uint64_t;
-
-        auto Interleave_two0(uint32_t in) -> uint64_t;
+        // auto Interleave3(uint32_t x, uint32_t y, uint32_t z) -> uint64_t;
+        //
+        // auto Interleave_two0(uint32_t in) -> uint64_t;
 
         /*Insert a voxel value at the given index, creating nodes if necessary for them to exist*/
         auto Insert(size_t ind, float val) -> void;
