@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <pch.h>
 
 namespace LabRat
 {
@@ -18,12 +19,9 @@ namespace LabRat
             for (int i = 0; i < 8; ++i)
                 m_Children[i] = nullptr;
 
-            m_Parent = nullptr;
+            m_Value = 0;
         }
 
-        /*Pointer to our parent node - needed for rearranging if the SVO grows
-        */
-        FSVO_Node* m_Parent;
 
         /*
         *Array of children to this node in the Sparse Voxel Octree
@@ -31,12 +29,32 @@ namespace LabRat
         */
         FSVO_Node* m_Children[8];
 
-        /*Value this represents if this is a  voxel - i.e.: hardness
-         * TODO Need to make a seperate "leaf" node DS so we can save on memory...
-         */
-        float m_VValue;
+        /*Value at the leaf - i.e.: what voxel - TODO see  below*/
+        __int8 m_Value;
 
     };
+
+    /*Our leaf nodes - (1 depth up from normal - a 8 long array of ints, describing one "oct" of voxels*/
+//     struct FSVO_Node_Leaf : public FSVO_Node
+//     {
+//     public:
+//         FSVO_Node_Leaf() : FSVO_Node()
+//         {
+//             for (int i = 0; i < 8; ++i)
+//                 m_Voxels[i] = 0;
+//         }
+//
+//         /*What voxels are down at this level:
+//
+//          * the rest will be decided later
+//          * TODO is there enough resoloution in that? EROSION ALGO NEEDS A LOOK
+//          */
+//         /*ALSO TODO WE ARE A LITTLE BIT WASTEFUL HERE; NORMALLY THE ABILITY TO LEAVE EMPTY AS OPPOSED TO '0' SAVES MEM
+//          * Only will affect at the lowest level (i.e.: not like we have whole 8ths being made that dont need it)...
+//          */
+//         __int8 m_Voxels[8];
+//
+//     };
 
 
     /*THE SPARSE VOXEL OCTREE - is our data structure that we will use to represent terrain for the feasibility demonstration.
@@ -94,7 +112,10 @@ namespace LabRat
         auto Insert(size_t ind, float val) -> void;
 
 
+        /*Calculate index from UNSIGNED input coordinates*/
+        auto CalculateIndexFromCoordinate(unsigned int X, unsigned int Y, unsigned int Z) -> unsigned int;
 
+        //TODO do we need the reverse (i.e.: coord from index?)
     };
 }
 

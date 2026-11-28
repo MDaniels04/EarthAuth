@@ -42,19 +42,15 @@ namespace LabRat
 
 
 
-        //Calculated relationship between grid size and y offset to
-        //prevent looping : y = 4x -4, where y is amount to offset and x is grid size.
-        //Multiply that by the YStride (for how many offsets needed)
-        const unsigned int YStrideOffset = 4 * TerrainManager::GetGridSize() - 4;
-        //As above, y = 8x - 2
-        const unsigned int ZStrideOffset = 8 * TerrainManager::GetGridSize() - 2;
+        int Insert_ZIndex = 0;
 
         //TODO could get sizeof InputGrid instead of relying on this static func? Would that be more efficient?
         for (int z_ind = 0; z_ind < TerrainManager::GetGridSize(); ++z_ind) {
 
+            //If this is a regular, increase by 1, else jump up to the next described range
 
             //As below with Y, this is for ensuring our indicies do not overlap
-            const int ZStride = std::trunc(z_ind/2);
+            const int ZStride = (z_ind % 2 == 0 && z_ind != 0) ? 1 : 0;
 
             for (int y_ind = 0; y_ind < TerrainManager::GetGridSize(); ++y_ind) {
 
@@ -62,7 +58,12 @@ namespace LabRat
                 //(though the correct pattern for the first 2 rows)
                 //This is an attempt at fixing that - if we offset by 14 for each 2 lines of x that have been done
                 //That should bring the force back into balance.
-                const int YStride = std::trunc(y_ind / 2);
+
+                //TODO this is less efficient than the bit mask and shift way that was done before, but works
+                //TODO Again, surely this could be neater? is there some more obvious trend ive missed by looking at this from
+                //TODO the "fix this func" viewpoint rather than top down again?
+
+                //OffY = std::trunc(y_ind / 2) * (std::pow(TerrainManager::GetGridSize(), 2) - y_ind * 2);
 
                 for (int x_ind = 0; x_ind < TerrainManager::GetGridSize(); ++x_ind)
                 {
@@ -120,13 +121,15 @@ namespace LabRat
 
                     //Using the output of this, we can figure out where in the SVO this node needs t
 
-                    //TODO this is less efficient than the bit mask and shift way that was done before, but works
-                    //TODO Again, surely this could be neater? is there some more obvious trend ive missed by looking at this from
-                    //TODO the "fix this func" viewpoint rather than top down again?
-                    const uint64_t Ind =
-                        (ZNorm * 1 + YNorm * 2 + XNorm * 4)+
-                            (YStride * YStrideOffset) +
-                            (ZStride * ZStrideOffset);
+                    const unsigned int Ind = CalculateIndexFromCoordinate(XNorm, YNorm, ZNorm);
+
+                    // const uint64_t Ind =
+                    //     (ZNorm + YNorm * 2 + XNorm * 4)+
+                    //         //Y Offset calc
+                    //         OffY +
+                    //             //Z Offset calc
+                    //         OffZ;
+
 
                     //So this node will tell us where to go, by using the MSB of the octal number to essentially
                     //tell which node we want to delve into...
@@ -176,6 +179,30 @@ namespace LabRat
         return n < 0 ? (-n -1) : n;
     }
 
+
+    auto SparseVoxelOctree::CalculateIndexFromCoordinate(unsigned int X, unsigned int Y, unsigned int Z) -> unsigned int
+    {
+        unsigned int Out = 0;
+
+        Out += X * 4;
+
+        Out += std::trunc(Y / 2) * 4 * TerrainManager::GetGridSize();
+
+        if (Y % 2 != 0)
+            Out += 2;
+
+
+
+        Out += std::trunc(Z/2)  * 2 *  std::pow(TerrainManager::GetGridSize(), 2);
+
+        if (Z % 2 != 0)
+            Out += Z;
+
+
+        return Out;
+
+
+    }
     //NEW method of calculating an index for
 
 
@@ -238,26 +265,33 @@ namespace LabRat
         //Are we at the required depth?
 
 
-        //TODO LAZY TESTER IMPL FOR a 4x4x4 grid
+
+        //The number of branches we need is equal to the sqrt of the size - e.g.: 3 for 8
+        //This is tracked in m_OctreeDepth
+
+        FSVO_Node* Current = m_SVORootNode;
 
 
-        const size_t BranchNum = (ind >> 3) & 0b111;
-        auto &branch = m_SVORootNode->m_Children[BranchNum]; // use upper digit to get branch
+        for (int i = m_OctreeDepth; i >= 0; --i) {
+            //e.g.: in an 8 dim vol, first: what batch of 64 are we in (2*3 = 6, >> 6 = / 64), then 8 (in this)...
+            const unsigned int BranchFactor = i * 3;
+
+            //Get the branch in this iteration we need to go down to - if it doesn't exist, make it
+            auto &branch = Current->m_Children[(ind >> BranchFactor) & 0b111];
+
+            if (!branch)
+                branch = new FSVO_Node();
+
+            Current = branch;
+        }
+
+        Current->m_Value = 1;
 
 
-        const size_t BranchNumToo = (BranchNum >> 2) & 0b111;
 
-        if (!branch)
-            branch = new FSVO_Node();
 
-        // ... repeat this process for however many levels of branches there are
-        const size_t LeafNum = (ind >> 0) & 0b111;
-        auto &leaf = branch->m_Children[LeafNum]; // use lower digit to get leaf
+        //How to tell the compiler "i promise this is the type I say it is?"
 
-        if (!leaf)
-            leaf = new FSVO_Node();
-
-        leaf->m_VValue = val;
 
         // const int Y = (ind >> 2) & 0b111;
         // const int Z = (ind >> 1) & 0b111;
