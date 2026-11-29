@@ -40,11 +40,14 @@ namespace LabRat
     private:
 
         /*The size of the grid we are using - must be  a cube*/
-        static inline unsigned __int16 m_GridSize = 8;
+        static inline unsigned __int16 m_GridSize = 64;
 
         /*Generate the initial perlin noise for the terrain based on input values, and return the output grid*/
         auto GeneratePerlinNoiseForTerrain(const unsigned int Seed, const unsigned __int8 NoiseOctaves) -> double**;
 
+
+        /*How "big" is one voxel in terms of world units */
+        static inline unsigned __int8 m_VoxSize = 5.f;
 
         /*The data structure that we are representing our terrain in...*/
         std::unique_ptr<SparseVoxelOctree> m_SVO;
@@ -60,6 +63,10 @@ namespace LabRat
         static inline auto GetGridSize() -> unsigned __int16 { return m_GridSize;}
         static inline auto SetGridSize(unsigned __int16 GGridSize) -> void {m_GridSize = GGridSize;}
 
+
+        /*Vox size*/
+        static inline auto GetVoxSize() -> unsigned __int8 { return m_VoxSize; }
+        static inline auto SetVoxSize(__int8 VoxSize) -> void { m_VoxSize = VoxSize;}
     };
 
 }

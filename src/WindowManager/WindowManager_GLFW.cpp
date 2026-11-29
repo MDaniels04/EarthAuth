@@ -145,8 +145,9 @@ namespace LabRat
             return 1;
         }
 
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         UpdateMovement(m_DeltaTime);
+
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         m_RenderManager->UpdateRenderer(m_DeltaTime);
 
@@ -175,6 +176,10 @@ namespace LabRat
         if (m_KeyStateTracker[GLFW_KEY_S])
             OutPos += -glm::vec3(0.f,1.f,0.f) * glm::vec3(m_MoveSpeed);
 
+
+        if (m_KeyStateTracker[GLFW_KEY_T])
+            m_RenderManager->ToggleWireframe();
+
         m_ViewPosition += OutPos;
     }
 
@@ -198,6 +203,8 @@ namespace LabRat
 
     auto WindowManager_GLFW::KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) -> void
     {
+
+
         if (action == GLFW_PRESS)
             m_KeyStateTracker[key] = true;
         else if (action == GLFW_RELEASE)

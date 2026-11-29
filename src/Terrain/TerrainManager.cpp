@@ -45,13 +45,11 @@ namespace LabRat
 
         m_SVO->CreateSVOFromInputGrid(GenNoise);
 
-
         delete GenNoise;
 
         /*If we get to this point, we know that all is well*/
         return true;
     }
-
 
     auto TerrainManager::GeneratePerlinNoiseForTerrain(const unsigned int Seed, const unsigned __int8 NoiseOctaves) -> double**
     {

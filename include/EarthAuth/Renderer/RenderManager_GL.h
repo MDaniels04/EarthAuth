@@ -36,6 +36,9 @@ namespace LabRat {
         /*GL Specific Override of renderer update*/
         virtual auto UpdateRenderer(const float DeltaTime) -> bool override;
 
+        /*Toogle wireframe rendering mode, ebugging purposes*/
+        auto ToggleWireframe() -> void;
+
     private:
 
         /*Shader Storage Buffer Object*/
@@ -53,6 +56,8 @@ namespace LabRat {
         /*VERTEX ATTRIBUTE OBJECT*/
         unsigned int m_VAO;
 
+        /*INDEX BUFFER OBJECT*/
+        unsigned int m_IBO;
 
         /*Calcualte our matricies that are passed into the shaders...*/
         void CalculateRenderMatricies();
@@ -62,47 +67,52 @@ namespace LabRat {
         glm::mat4 m_MatView;
         glm::mat4 m_MatProjection;
 
-
         /*Everything we render will be cubes - so we can just define the verticies here and reuse!*/
 
-        const float CubeVertData[108] = {
-            -1.0f,-1.0f,-1.0f, // tri 1 begin
-            -1.0f,-1.0f, 1.0f,
-            -1.0f, 1.0f, 1.0f,  // tri 1 end
-            1.0f, 1.0f,-1.0f,   // tri 2 begin
-            -1.0f,-1.0f,-1.0f,
-            -1.0f, 1.0f,-1.0f,  // tri 2 end
-            1.0f,-1.0f, 1.0f,   //tri 3 begin
-            -1.0f,-1.0f,-1.0f,
-            1.0f,-1.0f,-1.0f,   //tri 3 end
-            1.0f, 1.0f,-1.0f,   //tri4 begin
-            1.0f,-1.0f,-1.0f,
-            -1.0f,-1.0f,-1.0f,  //tri 4 end
-            -1.0f,-1.0f,-1.0f,  //tri 5 begin
-            -1.0f, 1.0f, 1.0f,
-            -1.0f, 1.0f,-1.0f,  //tri 5 end
-            1.0f,-1.0f, 1.0f,   //tri 6 begin
-            -1.0f,-1.0f, 1.0f,
-            -1.0f,-1.0f,-1.0f,  //tri 6 end
-            -1.0f, 1.0f, 1.0f,  //tri 7 begin
-            -1.0f,-1.0f, 1.0f,
-            1.0f,-1.0f, 1.0f,   //tri 7 end
-            1.0f, 1.0f, 1.0f,   //tri 8 begin
-            1.0f,-1.0f,-1.0f,
-            1.0f, 1.0f,-1.0f,   //tri 8 end
-            1.0f,-1.0f,-1.0f,   //tri 9 begin
-            1.0f, 1.0f, 1.0f,
-            1.0f,-1.0f, 1.0f,   //tri 9 end
-            1.0f, 1.0f, 1.0f,   //tri 10 begin
-            1.0f, 1.0f,-1.0f,
-            -1.0f, 1.0f,-1.0f,  //tri 10 end
-            1.0f, 1.0f, 1.0f,   //tri 11 begin
-            -1.0f, 1.0f,-1.0f,
-            -1.0f, 1.0f, 1.0f,  //tri 11 end
-            1.0f, 1.0f, 1.0f,   //tri 12 begin
-            -1.0f, 1.0f, 1.0f,
-            1.0f,-1.0f, 1.0f    //tri 12 end
+        //Constexpr cube def - TEMP FOR OUR NAIVE IMPLEMENTATION
+
+        //Thank you to: https://en.wikibooks.org/wiki/OpenGL_Programming/Modern_OpenGL_Tutorial_05
+
+        static constexpr float  m_CubeVerts[] =
+        {
+         // front
+         -1.0, -1.0,  1.0,
+          1.0, -1.0,  1.0,
+          1.0,  1.0,  1.0,
+         -1.0,  1.0,  1.0,
+         // back
+         -1.0, -1.0, -1.0,
+          1.0, -1.0, -1.0,
+          1.0,  1.0, -1.0,
+         -1.0,  1.0, -1.0
         };
+
+
+        static constexpr unsigned short m_CubeIndices[] =
+        {
+            // front
+            0, 1, 2,
+            2, 3, 0,
+            // right
+            1, 5, 6,
+            6, 2, 1,
+            // back
+            7, 6, 5,
+            5, 4, 7,
+            // left
+            4, 0, 3,
+            3, 7, 4,
+            // bottom
+            4, 5, 1,
+            1, 0, 4,
+            // top
+            3, 2, 6,
+            6, 7, 3
+        };
+
+        /*Wireframe toggle*/
+        bool m_bWireframe;
+
     };
 }
 #endif //BSDCOUNTER_TXT_RENDERMANAGER_GL_H

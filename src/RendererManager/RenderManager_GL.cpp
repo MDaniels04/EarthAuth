@@ -12,7 +12,7 @@
 namespace LabRat
 {
 
-    RenderManager_GL::RenderManager_GL() : RenderManager_Base::RenderManager_Base(), m_ShaderManager(nullptr)
+    RenderManager_GL::RenderManager_GL() : RenderManager_Base::RenderManager_Base(), m_ShaderManager(nullptr), m_bWireframe(false)
     {
 
     }
@@ -47,7 +47,6 @@ namespace LabRat
         //Enable our VAO
         glEnableVertexAttribArray(m_VAO);
 
-
         //Create our shader manager - it will be of type shader manager gl.
 
         m_ShaderManager = std::unique_ptr<ShaderManager_GL>(new ShaderManager_GL());
@@ -64,21 +63,17 @@ namespace LabRat
 
         m_ShaderManager->LinkShaderProgram();
 
-        //TEMP HERE
-        constexpr static GLfloat Tri[] = {
-            -1.0f, -1.0f, 0.0f,
-            1.0f, -1.0f, 0.0f,
-            0.0f,  1.0f, 0.0f,
-         };
-
         //Generate our vbo and bind to it
         glGenBuffers(1, &m_VBO);
         glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
 
         //We will only be generating cubes, so the buffer data is always gonna be this (FOR NOW ATLEAST)
-        glBufferData(GL_ARRAY_BUFFER, sizeof(Tri), Tri, GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(m_CubeVerts), m_CubeVerts, GL_STATIC_DRAW);
 
-        //Fill the VBO buffer data here with the HelloTriangle - TODO Later we want to have this be managed by some kind of voxel tracker....
+
+        glGenBuffers(1, &m_IBO);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_IBO);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(m_CubeIndices), m_CubeIndices, GL_STATIC_DRAW);
 
         return true;
     }
@@ -99,7 +94,7 @@ namespace LabRat
 
         /*ALL OF THE MESHES WE NEED TO RENDER WILL GO IN HERE, BUT FOR NOW JUST A CUBE*/
         glEnableVertexAttribArray(0);
-        glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
+        //glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
         glVertexAttribPointer(
            0,                  // attribute 0. No particular reason for 0, but must match the layout in the shader.
            3,                  // size
@@ -112,18 +107,15 @@ namespace LabRat
         CalculateRenderMatricies();
         m_ShaderManager->SetShaderParams(m_MatWorld, m_MatView, m_MatProjection);;
 
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-        glDisableVertexAttribArray(0);
-        // Draw the
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_IBO);
+        int size;
+        glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
+        glDrawElements(GL_TRIANGLES, size/sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
 
-        // glBindVertexArray(m_VAO);
-        // glDrawElements(GL_TRIANGLES,
-        //                 6,
-        //                 );
-        //
-        // //Cannot remember what this does, but was used in Crumb
-        // glBindVertexArray(0);
-        //glVertexAttribPointer(m_VAO, );
+
+        //This draws a cube every time: we just need to offset this by the position computed from the index when DFSing
+        //glDrawArrays(GL_TRIANGLES, 0, 36);
+        glDisableVertexAttribArray(0);
 
         return true;
     }
@@ -142,5 +134,20 @@ namespace LabRat
 
                             //TEMPORARILY hard coded projection matrix
         m_MatProjection = glm::perspective(glm::radians(45.f), 4.f/3.f, 0.1f, 100.f);
+    }
+
+
+    auto RenderManager_GL::ToggleWireframe() -> void
+    {
+        GLuint Mode;
+        if (!m_bWireframe)
+        {
+            Mode = GL_LINE;
+            m_bWireframe = true;
+        }
+        else
+            Mode = GL_FILL;
+
+        glPolygonMode(GL_FRONT_AND_BACK, Mode);
     }
 }

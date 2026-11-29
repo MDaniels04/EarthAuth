@@ -75,7 +75,6 @@ namespace LabRat
 
         /*Create an SVO from an input grid*/
         auto CreateSVOFromInputGrid(double** InputGrid) -> bool;
-
         
     protected:
 
