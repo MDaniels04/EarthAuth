@@ -182,9 +182,6 @@ namespace LabRat
         if (m_KeyStateTracker[GLFW_KEY_Q])
             OutPos += glm::vec3(0.f,-1.f,0.f) * glm::vec3(m_MoveSpeed);
 
-        // if (m_KeyStateTracker[GLFW_KEY_T])
-        //     m_RenderManager->ToggleWireframe();
-
         m_ViewPosition += OutPos;
     }
 

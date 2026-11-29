@@ -120,7 +120,7 @@ namespace LabRat
         return Out;
     }
 
-    auto ShaderManager_GL::SetShaderParams(glm::mat4 MatWorld, glm::mat4 MatView, glm::mat4 MatProj) -> void
+    auto ShaderManager_GL::SetShaderParams(glm::mat4 MatWorld, glm::mat4 MatView, glm::mat4 MatProj, int VType) -> void
     {
         //TODO can we assume these won't move and we can just do the getting locations once?
         //As mentioned, this is based off Crumb untill we atleast get off of the ground, so we will just follow it to a probably
@@ -129,9 +129,15 @@ namespace LabRat
         GLint MatViewLoc = glGetUniformLocation(m_ProgramNum, "MatView");
         GLint MatProjLoc = glGetUniformLocation(m_ProgramNum, "MatProj");
 
+        //GLint TypeLoc = glGetUniformLocation(m_ProgramNum, "Type");
+
         glUniformMatrix4fv(MatWorldLoc, 1, GL_FALSE, &MatWorld[0][0]);
         glUniformMatrix4fv(MatViewLoc, 1, GL_FALSE, &MatView[0][0]);
         glUniformMatrix4fv(MatProjLoc, 1, GL_FALSE, &MatProj[0][0]);
+
+        //glUniform1i(TypeLoc, VType);
+
+
     }
 
 }

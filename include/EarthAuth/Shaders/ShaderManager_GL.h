@@ -38,7 +38,7 @@ namespace LabRat {
         auto LinkShaderProgram() -> bool;
 
         /*Sour shader parameters - for now, just the uniforms that dictate our matricies*/
-        auto SetShaderParams(glm::mat4 MatWorld, glm::mat4 MatView, glm::mat4 MatProj) -> void;
+        auto SetShaderParams(glm::mat4 MatWorld, glm::mat4 MatView, glm::mat4 MatProj, int VType) -> void;
 
     private:
 

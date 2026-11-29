@@ -26,8 +26,9 @@ namespace LabRat
 
     auto RenderManager_GL::InitialiseRenderer() -> bool
     {
-
-
+        /*
+         * Ensure GLAD is set up as intended...
+         */
         const int GladVersion = gladLoadGL(glfwGetProcAddress);
         if (GladVersion == 0)
         {
@@ -35,20 +36,9 @@ namespace LabRat
             return false;
         }
 
-        glEnable(GL_DEPTH_TEST);
-        glDepthFunc(GL_LESS);
-
-        glEnable(GL_CULL_FACE);
-        glMatrixMode(GL_PROJECTION);
-        glLoadIdentity();
-
-        //Create and bind our Vertex Attribute Object
-        glGenVertexArrays(1, &m_VAO);
-        glBindVertexArray(m_VAO);
-        //Enable our VAO
-        glEnableVertexAttribArray(m_VAO);
-
-        //Create our shader manager - it will be of type shader manager gl.
+        /*
+         * CREATE OUR SHADER MANAGER (for the main program), AND COMPILE AND LINK SHADERS
+         */
 
         m_ShaderManager = std::unique_ptr<ShaderManager_GL>(new ShaderManager_GL());
 
@@ -64,17 +54,49 @@ namespace LabRat
 
         m_ShaderManager->LinkShaderProgram();
 
-        //Generate our vbo and bind to it
-        glGenBuffers(1, &m_VBO);
-        glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
 
-        //We will only be generating cubes, so the buffer data is always gonna be this (FOR NOW ATLEAST)
+        //glLoadIdentity();
+
+        //Gen VAO and VBO
+        glGenVertexArrays(1, &m_VAO);
+        glGenBuffers(1, &m_VBO);
+
+        //Bind  VAO
+        glBindVertexArray(m_VAO);
+
+        //Enable our VAO
+        glEnableVertexAttribArray(m_VAO);
+
+        //Bind VBO, fill with data
+        glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
         glBufferData(GL_ARRAY_BUFFER, sizeof(m_CubeVerts), m_CubeVerts, GL_STATIC_DRAW);
 
-
+        //Generate, bind and fill our IBO with data
         glGenBuffers(1, &m_IBO);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_IBO);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(m_CubeIndices), m_CubeIndices, GL_STATIC_DRAW);
+
+        glVertexAttribPointer(
+           0,                  // attribute 0. No particular reason for 0, but must match the layout in the shader.
+           3,                  // size
+           GL_FLOAT,           // type
+           GL_FALSE,           // normalized?
+           0,                  // stride
+           (void*)0            // array buffer offset
+        );
+
+        glEnableVertexAttribArray(0);
+
+        //Enable all the GL settings we want to have for our program...
+        glEnable(GL_DEPTH_TEST);
+        glDepthFunc(GL_LESS);
+
+        glEnable(GL_CULL_FACE);
+        glMatrixMode(GL_PROJECTION);
+
+        //Use our shader programs - for the now, that is just gonna be this program
+        //FOR NOW the renderer suppourts the one shader program...
+        glUseProgram(m_ShaderManager->GetProgramNum());
 
         return true;
     }
@@ -108,50 +130,24 @@ namespace LabRat
         //send off cube data to GPU;
         //TODO a way to skip this if we haven't moved...
         CalculateRenderMatricies(Coord);
-        m_ShaderManager->SetShaderParams(m_MatWorld, m_MatView, m_MatProjection);;
+        m_ShaderManager->SetShaderParams(m_MatWorld, m_MatView, m_MatProjection, Value);;
+
         int size;
         glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
         glDrawElements(GL_TRIANGLES, size/sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
+
     }
 
     auto RenderManager_GL::UpdateRenderer(const float DeltaTime) -> bool
     {
         //Clear the old window stuff...
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        //Use our shader programs - for the now, that is just gonna be this program
-        glUseProgram(m_ShaderManager->GetProgramNum());
-
-        //Calculate the matricies we need for this frame
-
-        //FOR ALL OUR CUBES WE NEED TO RENDER:
-        //SET THESE SHADER PARAMS
 
         //Render our SVO
 
-        //Pass our shaders their info
-
-
-
-
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_IBO);
-
-        /*ALL OF THE MESHES WE NEED TO RENDER WILL GO IN HERE, BUT FOR NOW JUST A CUBE*/
-        glEnableVertexAttribArray(0);
-
-        glVertexAttribPointer(
-           0,                  // attribute 0. No particular reason for 0, but must match the layout in the shader.
-           3,                  // size
-           GL_FLOAT,           // type
-           GL_FALSE,           // normalized?
-           0,                  // stride
-           (void*)0            // array buffer offset
-        );
+        glBindVertexArray(m_VAO);
 
         RenderSVO();
-
-        //This draws a cube every time: we just need to offset this by the position computed from the index when DFSing
-
-        glDisableVertexAttribArray(m_VAO);
 
         return true;
     }
