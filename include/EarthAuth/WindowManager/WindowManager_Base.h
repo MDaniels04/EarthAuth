@@ -64,6 +64,9 @@ namespace LabRat
         /*Should we be updating the main window? Essentially, always true unless we are quitting the application*/
         bool m_bShouldWindowUpdate;
 
+        /*Are we waiting to toggle wireframe next frame due to an input? (temp, this is only for the FD untill a more robust input system has been developped)*/
+        static inline bool m_bShouldToggleWireframe = false;
+
     public:
 
         /*GETTERS AND SETTERS*/

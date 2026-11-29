@@ -42,9 +42,6 @@ namespace LabRat
         glMatrixMode(GL_PROJECTION);
         glLoadIdentity();
 
-
-        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
         //Create and bind our Vertex Attribute Object
         glGenVertexArrays(1, &m_VAO);
         glBindVertexArray(m_VAO);
@@ -187,8 +184,11 @@ namespace LabRat
             m_bWireframe = true;
         }
         else
+        {
             Mode = GL_FILL;
+            m_bWireframe = false;
+        }
 
-        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+        glPolygonMode(GL_FRONT_AND_BACK, Mode);
     }
 }

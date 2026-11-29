@@ -145,6 +145,12 @@ namespace LabRat
             return 1;
         }
 
+        if (m_bShouldToggleWireframe)
+        {
+            m_RenderManager->ToggleWireframe();
+            m_bShouldToggleWireframe = false;
+        }
+
         UpdateMovement(m_DeltaTime);
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -166,19 +172,18 @@ namespace LabRat
         if (m_KeyStateTracker[GLFW_KEY_W])
             OutPos += m_ViewDirection * glm::vec3(m_MoveSpeed);
         if (m_KeyStateTracker[GLFW_KEY_S])
-            OutPos += -m_ViewDirection.x * glm::vec3(m_MoveSpeed);
+            OutPos += -m_ViewDirection * glm::vec3(m_MoveSpeed);
         if (m_KeyStateTracker[GLFW_KEY_A])
             OutPos += -m_ViewRight * glm::vec3(m_MoveSpeed);
         if (m_KeyStateTracker[GLFW_KEY_D])
             OutPos += m_ViewRight * glm::vec3(m_MoveSpeed);
         if (m_KeyStateTracker[GLFW_KEY_E])
             OutPos += glm::vec3(0.f,1.f,0.f) * glm::vec3(m_MoveSpeed);
-        if (m_KeyStateTracker[GLFW_KEY_S])
-            OutPos += -glm::vec3(0.f,1.f,0.f) * glm::vec3(m_MoveSpeed);
+        if (m_KeyStateTracker[GLFW_KEY_Q])
+            OutPos += glm::vec3(0.f,-1.f,0.f) * glm::vec3(m_MoveSpeed);
 
-
-        if (m_KeyStateTracker[GLFW_KEY_T])
-            m_RenderManager->ToggleWireframe();
+        // if (m_KeyStateTracker[GLFW_KEY_T])
+        //     m_RenderManager->ToggleWireframe();
 
         m_ViewPosition += OutPos;
     }
@@ -203,10 +208,13 @@ namespace LabRat
 
     auto WindowManager_GLFW::KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) -> void
     {
-
-
         if (action == GLFW_PRESS)
+        {
+            if (key == GLFW_KEY_T)
+                m_bShouldToggleWireframe = true;
+
             m_KeyStateTracker[key] = true;
+        }
         else if (action == GLFW_RELEASE)
             m_KeyStateTracker[key] = false;
 

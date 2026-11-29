@@ -81,7 +81,7 @@ namespace LabRat
                     const int ZFillHeight = std::trunc(Val * TerrainManager::GetGridSize());
 
                     //If this point should be filled, as the terrain gen dictated
-                    if (true)
+                    if (ZFillHeight > z_ind)
                     {
                         // if (ZFillHeight <= z_ind)
                         //     continue; //IOf there shouldn't be material at this point on the map, leave.
