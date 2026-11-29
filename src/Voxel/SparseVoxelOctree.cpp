@@ -81,7 +81,7 @@ namespace LabRat
                     const int ZFillHeight = std::trunc(Val * TerrainManager::GetGridSize());
 
                     //If this point should be filled, as the terrain gen dictated
-                    if (ZFillHeight > z_ind)
+                    if (true)
                     {
                         // if (ZFillHeight <= z_ind)
                         //     continue; //IOf there shouldn't be material at this point on the map, leave.
@@ -109,8 +109,9 @@ namespace LabRat
 
                         //So this node will tell us where to go, by using the MSB of the octal number to essentially
                         //tell which node we want to delve into...
+                        int* Coord = new int[3] {XCoord, YCoord, ZCoord};
+                        Insert(Ind, Val, Coord);
 
-                        Insert(Ind, Val);
                     }
                 }
             }
@@ -167,8 +168,6 @@ namespace LabRat
         if (Y % 2 != 0)
             Out += 2;
 
-
-
         Out += std::trunc(Z/2)  * 2 *  std::pow(TerrainManager::GetGridSize(), 2);
 
         if (Z % 2 != 0)
@@ -176,49 +175,11 @@ namespace LabRat
 
 
         return Out;
-
-
     }
-    //NEW method of calculating an index for
-
-
-    // auto SparseVoxelOctree::Interleave3(uint32_t x, uint32_t y, uint32_t z) -> uint64_t
-    // {
-    //
-    //     return (Interleave_two0(x) << 2) | (Interleave_two0(y) << 1) | Interleave_two0(z);
-    // }
-    //
-    // // interleaves a given number with two zero-bits after each input bit
-    // // the first insertion occurs between the least significant bit and the next higher bit
-    // auto SparseVoxelOctree::Interleave_two0(uint32_t in) -> uint64_t
-    // {
-    //     //https://eisenwave.github.io/voxel-compression-docs/svo/construction.html
-    //
-    //     //TODO reliance on magic numbers here is a bit iffy
-    //     constexpr size_t numInputs = 3;
-    //     constexpr uint64_t masks[] = {
-    //         0x9249'2492'4924'9249,
-    //         0x30C3'0C30'C30C'30C3,
-    //         0xF00F'00F0'0F00'F00F,
-    //         0x00FF'0000'FF00'00FF,
-    //         0xFFFF'0000'0000'FFFF
-    //       };
-    //
-    //     uint64_t n = in;
-    //     for (int i = 4; i != 1; --i) {
-    //         const auto shift = (numInputs - 1) * (1 << i);
-    //         n |= n << shift;
-    //         n &= masks[i];
-    //     }
-    //
-    //     return n;
-    //
-    // }
 
 
     auto SparseVoxelOctree::ClearSVO(FSVO_Node* Node) -> void
     {
-
         if (!Node)
             return;
 
@@ -231,7 +192,7 @@ namespace LabRat
 
     }
 
-    auto SparseVoxelOctree::Insert(size_t ind, float val) -> void {
+    auto SparseVoxelOctree::Insert(size_t ind, float val, int* Coord) -> void {
         //The index passed in is an octal number - we start at the most significant digit to tell us
         //which subtree to be in - and recursively do this until we can insert.
         //If a node does not exist,  and this needs to be under it, we need to construct it
@@ -240,13 +201,10 @@ namespace LabRat
 
         //Are we at the required depth?
 
-
-
         //The number of branches we need is equal to the sqrt of the size - e.g.: 3 for 8
         //This is tracked in m_OctreeDepth
 
         FSVO_Node* Current = m_SVORootNode;
-
 
         for (int i = m_OctreeDepth; i >= 0; --i) {
             //e.g.: in an 8 dim vol, first: what batch of 64 are we in (2*3 = 6, >> 6 = / 64), then 8 (in this)...
@@ -262,6 +220,7 @@ namespace LabRat
         }
 
         Current->m_Value = 1;
+        Current->m_Coord = Coord;
 
 
 

@@ -3,11 +3,9 @@
 #include "PerlinNoise.hpp"
 #include <glm/glm.hpp>
 
-#include "EarthAuth/Voxel/SparseVoxelOctree.h"
-
 namespace LabRat
 {
-    TerrainManager::TerrainManager() : m_SVO(nullptr)
+    TerrainManager::TerrainManager()
     {
     }
 
@@ -64,15 +62,13 @@ namespace LabRat
         //We need to generate 3D coordinates for the terrain over a grid
         //TODO I know it's not the most computationally demanding func but this feels horrendous
 
-
-
         for (int y = 0; y < m_GridSize; ++y)
         {
             PerlinGrid[y] = new double[m_GridSize];
             for (int x = 0; x < m_GridSize; ++x)
             {
                 //The number that is generated at this point
-                PerlinGrid[y][x] = Perlin.octave2D_01((x * 0.01), (y * 0.01), 6);
+                PerlinGrid[y][x] = Perlin.octave2D_01((x * 0.01), (y * 0.01), 3);
                 std::cout << PerlinGrid[y][x] << '\t';
                 //We want to take this generated noise, extrude upwards, and put it into our SVO -
             }

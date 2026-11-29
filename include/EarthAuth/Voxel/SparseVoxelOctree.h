@@ -32,6 +32,9 @@ namespace LabRat
         /*Value at the leaf - i.e.: what voxel - TODO see  below*/
         __int8 m_Value;
 
+        /*TODO NAIVE IMPLEMENTATION - FOR NOW we just store this coord here for use in the renderer, we will later replace with a more elegant less memory wasteful method*/
+        int* m_Coord;
+
     };
 
     /*Our leaf nodes - (1 depth up from normal - a 8 long array of ints, describing one "oct" of voxels*/
@@ -75,6 +78,9 @@ namespace LabRat
 
         /*Create an SVO from an input grid*/
         auto CreateSVOFromInputGrid(double** InputGrid) -> bool;
+
+        /*The root node of our SVO - where everything peels off from*/
+        FSVO_Node* m_SVORootNode;
         
     protected:
 
@@ -100,15 +106,12 @@ namespace LabRat
         /*We are trying to add a voxel / node that is out of bounds - grow the tree.*/
         auto GrowSVO(FSVO_Node* RootNode) -> bool;
 
-        /*The root node of our SVO - where everything peels off from*/
-        FSVO_Node* m_SVORootNode;
-
         // auto Interleave3(uint32_t x, uint32_t y, uint32_t z) -> uint64_t;
         //
         // auto Interleave_two0(uint32_t in) -> uint64_t;
 
         /*Insert a voxel value at the given index, creating nodes if necessary for them to exist*/
-        auto Insert(size_t ind, float val) -> void;
+        auto Insert(size_t ind, float val, int* Coord) -> void;
 
 
         /*Calculate index from UNSIGNED input coordinates*/

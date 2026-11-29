@@ -8,6 +8,7 @@
 #include "EarthAuth/WindowManager/WindowManager_GLFW.h"
 
 #include "EarthAuth/Voxel/Voxel.h"
+#include "EarthAuth/Terrain/Terrainmanager.h"
 
 namespace LabRat
 {
@@ -40,7 +41,10 @@ namespace LabRat
         glEnable(GL_CULL_FACE);
         glMatrixMode(GL_PROJECTION);
         glLoadIdentity();
-        
+
+
+        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+
         //Create and bind our Vertex Attribute Object
         glGenVertexArrays(1, &m_VAO);
         glBindVertexArray(m_VAO);
@@ -78,6 +82,41 @@ namespace LabRat
         return true;
     }
 
+    auto RenderManager_GL::RenderSVO() -> void
+    {
+        DFSNodes(TerrainManager::m_SVO->m_SVORootNode);
+    }
+
+    auto RenderManager_GL::DFSNodes(FSVO_Node* Node) -> void
+    {
+        if (Node == nullptr)
+            return;
+
+        //If this is a leaf, we want to render this cube TODO NAIVE
+        //Else, we want to go deeper (untill we hit a nullptr, indicating that all below area is empty)
+
+        if (Node->m_Value > 0)
+            RenderVoxel(Node->m_Coord, Node->m_Value);
+
+        for (FSVO_Node* i : Node->m_Children)
+            if (i)
+                DFSNodes(i);
+
+    }
+    auto RenderManager_GL::RenderVoxel(int* Coord, int Value) -> void
+    {
+        //Set position in GPU (based on coordinate)
+        //Set value in GPU (based on coordinate)
+
+        //send off cube data to GPU;
+        //TODO a way to skip this if we haven't moved...
+        CalculateRenderMatricies(Coord);
+        m_ShaderManager->SetShaderParams(m_MatWorld, m_MatView, m_MatProjection);;
+        int size;
+        glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
+        glDrawElements(GL_TRIANGLES, size/sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
+    }
+
     auto RenderManager_GL::UpdateRenderer(const float DeltaTime) -> bool
     {
         //Clear the old window stuff...
@@ -85,16 +124,23 @@ namespace LabRat
         //Use our shader programs - for the now, that is just gonna be this program
         glUseProgram(m_ShaderManager->GetProgramNum());
 
+        //Calculate the matricies we need for this frame
 
         //FOR ALL OUR CUBES WE NEED TO RENDER:
         //SET THESE SHADER PARAMS
 
+        //Render our SVO
 
         //Pass our shaders their info
 
+
+
+
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_IBO);
+
         /*ALL OF THE MESHES WE NEED TO RENDER WILL GO IN HERE, BUT FOR NOW JUST A CUBE*/
         glEnableVertexAttribArray(0);
-        //glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
+
         glVertexAttribPointer(
            0,                  // attribute 0. No particular reason for 0, but must match the layout in the shader.
            3,                  // size
@@ -104,27 +150,22 @@ namespace LabRat
            (void*)0            // array buffer offset
         );
 
-        CalculateRenderMatricies();
-        m_ShaderManager->SetShaderParams(m_MatWorld, m_MatView, m_MatProjection);;
-
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_IBO);
-        int size;
-        glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
-        glDrawElements(GL_TRIANGLES, size/sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
-
+        RenderSVO();
 
         //This draws a cube every time: we just need to offset this by the position computed from the index when DFSing
-        //glDrawArrays(GL_TRIANGLES, 0, 36);
-        glDisableVertexAttribArray(0);
+
+        glDisableVertexAttribArray(m_VAO);
 
         return true;
     }
 
-    void RenderManager_GL::CalculateRenderMatricies()
+    void RenderManager_GL::CalculateRenderMatricies(int* WorldCoords)
     {
 
+        const glm::vec3 WorldCoordsVec4 = {WorldCoords[0], WorldCoords[1], WorldCoords[2]};
+
         //TEMP IDENTITY MATRIX FOR WORLD
-        m_MatWorld = glm::mat4(1.0);
+        m_MatWorld = glm::translate(glm::mat4(1.f), WorldCoordsVec4);;
 
         m_MatView = glm::lookAt(
                     WindowManager_GLFW::GetViewPosition(),
@@ -148,6 +189,6 @@ namespace LabRat
         else
             Mode = GL_FILL;
 
-        glPolygonMode(GL_FRONT_AND_BACK, Mode);
+        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     }
 }

@@ -6,12 +6,12 @@
 
 #include <pch.h>
 
+#include "EarthAuth/Voxel/SparseVoxelOctree.h"
 
 
 namespace LabRat
 {
 
-    class SparseVoxelOctree;
 
     /**
      *Our terrain manager is responsible for all the functionality we need for the actual terrain the tool needs.
@@ -37,10 +37,13 @@ namespace LabRat
          */
         auto GenerateTerrainFromParameters(const unsigned int Seed = -1u, const unsigned __int8 NoiseOctaves = 6) -> bool;
 
+        /*The data structure that we are representing our terrain in...*/
+        static inline std::unique_ptr<SparseVoxelOctree> m_SVO = nullptr;
+
     private:
 
         /*The size of the grid we are using - must be  a cube*/
-        static inline unsigned __int16 m_GridSize = 64;
+        static inline unsigned __int16 m_GridSize = 16;
 
         /*Generate the initial perlin noise for the terrain based on input values, and return the output grid*/
         auto GeneratePerlinNoiseForTerrain(const unsigned int Seed, const unsigned __int8 NoiseOctaves) -> double**;
@@ -48,9 +51,6 @@ namespace LabRat
 
         /*How "big" is one voxel in terms of world units */
         static inline unsigned __int8 m_VoxSize = 5.f;
-
-        /*The data structure that we are representing our terrain in...*/
-        std::unique_ptr<SparseVoxelOctree> m_SVO;
 
 
     public:

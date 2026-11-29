@@ -15,6 +15,9 @@ namespace LabRat {
     /*Forward decl of shader manager class*/
     class ShaderManager_GL;
 
+    /*Forward decl of SVO node struct*/
+    struct FSVO_Node;
+
     /*
      * OpenGL implementation of our render manager. In this current implementation, is quite barebones (i.e.: just draws some voxels).
      * Iterations later can be made to optimise for our SVO / DAG (Im not typing the full acronym for the transform aware layout)
@@ -60,7 +63,17 @@ namespace LabRat {
         unsigned int m_IBO;
 
         /*Calcualte our matricies that are passed into the shaders...*/
-        void CalculateRenderMatricies();
+        void CalculateRenderMatricies(int* WorldCoords);
+
+        /*Render our SVO - start the DFS algorithm*/
+        auto RenderSVO() -> void;
+
+        auto DFSNodes(FSVO_Node* Node) -> void;
+
+        /*Render a specific cube, once found in our DFS algo
+         * TODO is this passable? We may want to push this to a buffer then send later?
+         */
+        auto RenderVoxel(int* Coord, int Value) -> void;
 
 
         glm::mat4 m_MatWorld;
