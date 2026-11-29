@@ -99,7 +99,7 @@ namespace LabRat
 
         glGetProgramInfoLog(m_ProgramNum, 512, nullptr, Log);
 
-
+        Utils::Debug::PrintDebugText(Log, Utils::EDMT_Error);
 
         return Out;
     }
@@ -120,24 +120,25 @@ namespace LabRat
         return Out;
     }
 
-    auto ShaderManager_GL::SetShaderParams(glm::mat4 MatWorld, glm::mat4 MatView, glm::mat4 MatProj, int VType) -> void
+    auto ShaderManager_GL::SetShaderParams_Frame(glm::mat4 MatView, glm::mat4 MatProj) -> void
+    {
+        GLint MatViewLoc = glGetUniformLocation(m_ProgramNum, "MatView");
+        GLint MatProjLoc = glGetUniformLocation(m_ProgramNum, "MatProj");
+
+        glUniformMatrix4fv(MatViewLoc, 1, GL_FALSE, &MatView[0][0]);
+        glUniformMatrix4fv(MatProjLoc, 1, GL_FALSE, &MatProj[0][0]);
+
+    }
+    auto ShaderManager_GL::SetShaderParams(glm::mat4 MatWorld,  int VType) -> void
     {
         //TODO can we assume these won't move and we can just do the getting locations once?
         //As mentioned, this is based off Crumb untill we atleast get off of the ground, so we will just follow it to a probably
         //unoptimised T untill we have a point to build off of and a way to actually debug the graphics
         GLint MatWorldLoc = glGetUniformLocation(m_ProgramNum, "MatWorld");
-        GLint MatViewLoc = glGetUniformLocation(m_ProgramNum, "MatView");
-        GLint MatProjLoc = glGetUniformLocation(m_ProgramNum, "MatProj");
-
-        //GLint TypeLoc = glGetUniformLocation(m_ProgramNum, "Type");
+        GLint TypeLoc = glGetUniformLocation(m_ProgramNum, "VType");
 
         glUniformMatrix4fv(MatWorldLoc, 1, GL_FALSE, &MatWorld[0][0]);
-        glUniformMatrix4fv(MatViewLoc, 1, GL_FALSE, &MatView[0][0]);
-        glUniformMatrix4fv(MatProjLoc, 1, GL_FALSE, &MatProj[0][0]);
-
-        //glUniform1i(TypeLoc, VType);
-
-
+        glUniform1i(TypeLoc, VType);
     }
 
 }

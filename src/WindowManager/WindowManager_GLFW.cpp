@@ -5,7 +5,7 @@
 #include <GLFW/glfw3.h> //GLFW
 #include "EarthAuth/UI/UIManager.h"
 
-#include "EarthAuth/Renderer/RenderManager_GL.h"
+#include "EarthAuth/Rendering/RenderManager_GL.h"
 
 //Our render manager; OpenGL
 

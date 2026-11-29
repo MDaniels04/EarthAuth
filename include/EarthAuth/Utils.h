@@ -80,6 +80,33 @@ namespace LabRat
         };
     }
 
+    namespace Maths
+    {
+        /*A plane is a boundless area defined by a normal and distance from the origin (at closest point)*/
+        struct FPlane
+        {
+            //TODO defined as floats for the time being
+            //Normal of the plane, x y z
+            float m_Normal[3] = { 0.f, 1.f, 0.f};
+
+            //Origin Distance
+            float m_ODistance;
+        };
+
+        /*A frustum - made up of 6 planes*/
+        struct FFrustum
+        {
+            FPlane NearPlane;
+            FPlane FarPlane;
+
+            FPlane RightPlane;
+            FPlane LeftPlane;
+
+            FPlane TopPlane;
+            FPlane BottomPlane;
+        };
+    }
+
 }
 
 

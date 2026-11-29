@@ -6,7 +6,7 @@
 #define BSDCOUNTER_TXT_RENDERMANAGER_GL_H
 
 
-#include "EarthAuth/Renderer/RenderManager_Base.h"
+#include "EarthAuth/Rendering/RenderManager_Base.h"
 
 #include <glm/glm.hpp>
 
@@ -62,8 +62,11 @@ namespace LabRat {
         /*INDEX BUFFER OBJECT*/
         unsigned int m_IBO;
 
-        /*Calcualte our matricies that are passed into the shaders...*/
-        void CalculateRenderMatricies(int* WorldCoords);
+        /*Calcualte our matricies that are needed once a frame - proj and view*/
+        auto CalculateRenderMatricies() -> void;
+
+        /*calculate the individual world matrix for a given vox coord*/
+        auto CalculateWorldMatrix(int* WorldCoords) -> void;
 
         /*Render our SVO - start the DFS algorithm*/
         auto RenderSVO() -> void;
@@ -88,16 +91,17 @@ namespace LabRat {
 
         static constexpr float  m_CubeVerts[] =
         {
+
          // front
-         -1.0, -1.0,  1.0,
-          1.0, -1.0,  1.0,
-          1.0,  1.0,  1.0,
-         -1.0,  1.0,  1.0,
+         -0.5, -0.5,  0.5,
+          0.5, -0.5,  0.5,
+          0.5,  0.5,  0.5,
+         -0.5,  0.5,  0.5,
          // back
-         -1.0, -1.0, -1.0,
-          1.0, -1.0, -1.0,
-          1.0,  1.0, -1.0,
-         -1.0,  1.0, -1.0
+         -0.5, -0.5, -0.5,
+          0.5, -0.5, -0.5,
+          0.5,  0.5, -0.5,
+         -0.5,  0.5, -0.5
         };
 
 

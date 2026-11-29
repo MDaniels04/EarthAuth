@@ -37,8 +37,11 @@ namespace LabRat {
         /*Link shaders we have initialised to the program and set it running...*/
         auto LinkShaderProgram() -> bool;
 
-        /*Sour shader parameters - for now, just the uniforms that dictate our matricies*/
-        auto SetShaderParams(glm::mat4 MatWorld, glm::mat4 MatView, glm::mat4 MatProj, int VType) -> void;
+        /*Sort shader params that will remain constant over a frame - i.e.: our view and projection matricies*/
+        auto SetShaderParams_Frame(glm::mat4 MatView, glm::mat4 MatProj) -> void;
+
+        /*Sort shader parameters that require to be changed (potentially) for every voxel (multiple times a frame)*/
+        auto SetShaderParams(glm::mat4 MatWorld, int VType) -> void;
 
     private:
 

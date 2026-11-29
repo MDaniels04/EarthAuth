@@ -1,4 +1,4 @@
-#include "EarthAuth/Renderer/RenderManager_Base.h"
+#include "EarthAuth/Rendering/RenderManager_Base.h"
 
 
 namespace LabRat

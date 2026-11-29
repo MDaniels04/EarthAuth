@@ -2,7 +2,6 @@
 
 #version 410 core
 
-
 //Input
 
 //In vertex position (-1.f - 1.f)
@@ -37,6 +36,8 @@ uniform mat4 MatWorld;
 uniform mat4 MatView;
 uniform mat4 MatProj;
 
+//Uniform describing type of voxel:
+uniform int VType;
 /**
 *In this temp implementation,
 * 0 - AIR (but it should never get to this stage...)
@@ -44,10 +45,14 @@ uniform mat4 MatProj;
 * 2 - STONE (our generic stand in for some "stone" material - the values will be expanded in later implementations, and for the CPU this will describe eroding characteristics
 */
 
+flat out int Type;
+
 void main()
 {
     gl_Position = MatProj * MatView * MatWorld * vec4(InPosition, 1.f);
 
-    //OutType = Type;
+    //Copy value of uniform, TODO this feels a bit iffy
+    int Test = VType;
 
+    Type = Test;
 }

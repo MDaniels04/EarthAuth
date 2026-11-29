@@ -1,4 +1,4 @@
-#include "EarthAuth/Renderer/RenderManager_GL.h"
+#include "EarthAuth/Rendering/RenderManager_GL.h"
 
 ///Includes for GL specific functionality
 #include "glad/gl.h"
@@ -18,10 +18,11 @@ namespace LabRat
 
     }
 
-
     RenderManager_GL::~RenderManager_GL()
     {
-
+        glDeleteVertexArrays(1, &m_VAO);
+        glDeleteBuffers(1, &m_VBO);
+        glDeleteBuffers(1, &m_IBO);
     }
 
     auto RenderManager_GL::InitialiseRenderer() -> bool
@@ -54,7 +55,6 @@ namespace LabRat
 
         m_ShaderManager->LinkShaderProgram();
 
-
         //glLoadIdentity();
 
         //Gen VAO and VBO
@@ -63,9 +63,6 @@ namespace LabRat
 
         //Bind  VAO
         glBindVertexArray(m_VAO);
-
-        //Enable our VAO
-        glEnableVertexAttribArray(m_VAO);
 
         //Bind VBO, fill with data
         glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
@@ -76,15 +73,15 @@ namespace LabRat
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_IBO);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(m_CubeIndices), m_CubeIndices, GL_STATIC_DRAW);
 
+        //POSITION (model space)
         glVertexAttribPointer(
-           0,                  // attribute 0. No particular reason for 0, but must match the layout in the shader.
-           3,                  // size
-           GL_FLOAT,           // type
-           GL_FALSE,           // normalized?
-           0,                  // stride
-           (void*)0            // array buffer offset
+           0,                                                  // attribute 0. No particular reason for 0, but must match the layout in the shader.
+           3,                                                  // size
+           GL_FLOAT,                                           // type
+           GL_FALSE,                                           // normalized?
+           0,                                                  // stride
+           (void*)0                                            // array buffer offset
         );
-
         glEnableVertexAttribArray(0);
 
         //Enable all the GL settings we want to have for our program...
@@ -124,18 +121,12 @@ namespace LabRat
     }
     auto RenderManager_GL::RenderVoxel(int* Coord, int Value) -> void
     {
-        //Set position in GPU (based on coordinate)
-        //Set value in GPU (based on coordinate)
-
-        //send off cube data to GPU;
-        //TODO a way to skip this if we haven't moved...
-        CalculateRenderMatricies(Coord);
-        m_ShaderManager->SetShaderParams(m_MatWorld, m_MatView, m_MatProjection, Value);;
+        CalculateWorldMatrix(Coord);
+        m_ShaderManager->SetShaderParams(m_MatWorld, Value);
 
         int size;
         glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
         glDrawElements(GL_TRIANGLES, size/sizeof(GLushort), GL_UNSIGNED_SHORT, 0);
-
     }
 
     auto RenderManager_GL::UpdateRenderer(const float DeltaTime) -> bool
@@ -143,23 +134,28 @@ namespace LabRat
         //Clear the old window stuff...
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        //Render our SVO
-
+        //Update shader things that need to take place once a frame
+        CalculateRenderMatricies();
+        m_ShaderManager->SetShaderParams_Frame(m_MatView, m_MatProjection);
         glBindVertexArray(m_VAO);
 
         RenderSVO();
 
+
+
         return true;
     }
 
-    void RenderManager_GL::CalculateRenderMatricies(int* WorldCoords)
+    auto RenderManager_GL::CalculateWorldMatrix(int* Coord)-> void
     {
-
-        const glm::vec3 WorldCoordsVec4 = {WorldCoords[0], WorldCoords[1], WorldCoords[2]};
+        const glm::vec3 WorldCoordsVec4 = {Coord[0], Coord[1], Coord[2]};
 
         //TEMP IDENTITY MATRIX FOR WORLD
         m_MatWorld = glm::translate(glm::mat4(1.f), WorldCoordsVec4);;
+    }
 
+    auto RenderManager_GL::CalculateRenderMatricies()-> void
+    {
         m_MatView = glm::lookAt(
                     WindowManager_GLFW::GetViewPosition(),
                     WindowManager_GLFW::GetViewDirection() + WindowManager_GLFW::GetViewPosition(),
