@@ -12,12 +12,11 @@
 #include <glm/glm.hpp>
 #include "WindowManager_Base.h"
 
-
+#include "EarthAuth/Rendering/Camera/Camera.h"
 
 /*Forward decl of glfdfw structs*/
 struct GLFWwindow;
 struct GLFWmonitor;
-
 
 /*Window manager part of earth auth namespace*/
 namespace LabRat {
@@ -25,6 +24,7 @@ namespace LabRat {
     /*Forward declaring render manager class*/
     class RenderManager_GL;
     class UIManager;
+    class Camera;
 
     /*Forward decl of helper structs; deleters for GLFW objects for the unique ptr member vars*/
     /*Thank you to this stack overflow bit for the fix https://stackoverflow.com/questions/35793672/use-unique-ptr-with-glfwwindow*/
@@ -70,6 +70,10 @@ namespace LabRat {
          */
         virtual auto UpdateMainWindow() -> const unsigned int override;
 
+
+        /*FOR NOW we will have our camera in our window manager - as we develop this engine, we can take this to a "world" or "scene" class*/
+        static inline std::unique_ptr<Camera> m_MainCamera = nullptr;
+
     private:
 
         /*Error  callback function, bound to glfwSetErrorCallback*/
@@ -80,8 +84,6 @@ namespace LabRat {
 
         /*Update the position we are viewing from based on what inputs are being held*/
         auto UpdateMovement(float DeltaTime) -> void;
-
-        static auto UpdateVectors() -> void;
 
         /*Callback function for mouse movement - i.e.: looking around WHEN HOLDING THE RIGHT MOUSE BUTTON*/
         static auto MouseCallback(GLFWwindow* window, double XPos, double YPos) -> void;
@@ -110,21 +112,6 @@ namespace LabRat {
         /*How quick do we want to move? Temporarily here*/
         static inline float m_MoveSpeed = 0.1f;
 
-        //TEMP This is public so we can access it from our renderer without having to messily parameterise it
-        /*Position we want to view the world from*/
-        static inline glm::vec3 m_ViewPosition = glm::vec3(-4.f,3.f,3.f);
-
-        /*Direction view is pointing in - i.e. the forward vector*/
-        static inline glm::vec3 m_ViewDirection = glm::vec3(1.f, 0.f, 0.f);
-
-        /*Where is "up" for the view?*/
-        static inline glm::vec3 m_ViewUp = glm::vec3(0.f, 1.f, 0.f);
-
-        /*Rotation (in radians) of the view*/
-        static inline glm::vec3 m_ViewRotation = glm::vec3(0.f,0.f,0.f);
-
-        static inline glm::vec3 m_ViewRight = glm::normalize(glm::cross(m_ViewDirection, glm::vec3(0,1,0)));
-
         /*Are we holding the corresponding key that should convert mouse input to rotating the camera*/
         static inline bool m_bMouseLookMode = false;
 
@@ -144,14 +131,6 @@ namespace LabRat {
 
         /*GETTERS N SETTERS*/
 
-        /*View Position*/
-        static inline auto GetViewPosition() -> glm::vec3 { return m_ViewPosition;}
-
-        /*View direction*/
-        static inline auto GetViewDirection() -> glm::vec3 { return m_ViewDirection;}
-
-        /*View Up*/
-        static inline auto GetViewUp() -> glm::vec3 { return m_ViewUp; }
 
         /*Delta Time*/
         static inline auto GetDeltaTime() -> double { return m_DeltaTime;}

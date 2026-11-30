@@ -108,6 +108,10 @@ namespace LabRat
         if (Node == nullptr)
             return;
 
+        //OR, if this node is outside of our cameras frustrum we also don't want to render
+        //Frustrum culling, yipee!
+
+
         //If this is a leaf, we want to render this cube TODO NAIVE
         //Else, we want to go deeper (untill we hit a nullptr, indicating that all below area is empty)
 
@@ -156,14 +160,20 @@ namespace LabRat
 
     auto RenderManager_GL::CalculateRenderMatricies()-> void
     {
+        //TODO encapsulate this hack
+
         m_MatView = glm::lookAt(
-                    WindowManager_GLFW::GetViewPosition(),
-                    WindowManager_GLFW::GetViewDirection() + WindowManager_GLFW::GetViewPosition(),
-                    WindowManager_GLFW::GetViewUp()
+                    WindowManager_GLFW::m_MainCamera->GetCameraPosition(),
+                    WindowManager_GLFW::m_MainCamera->GetCameraForwardVector() + WindowManager_GLFW::m_MainCamera->GetCameraPosition(),
+                    WindowManager_GLFW::m_MainCamera->GetCameraUpVector()
             );
 
                             //TEMPORARILY hard coded projection matrix
-        m_MatProjection = glm::perspective(glm::radians(45.f), 4.f/3.f, 0.1f, 100.f);
+        m_MatProjection = glm::perspective(glm::radians(
+     WindowManager_GLFW::m_MainCamera->GetFOV()),
+            WindowManager_GLFW::m_MainCamera->GetAspectRatio(),
+            WindowManager_GLFW::m_MainCamera->GetNearClip(),
+            WindowManager_GLFW::m_MainCamera->GetFarClip());
     }
 
 

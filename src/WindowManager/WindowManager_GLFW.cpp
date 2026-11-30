@@ -17,7 +17,8 @@ namespace LabRat
         glfwDestroyWindow(win);
     }
 
-    WindowManager_GLFW::WindowManager_GLFW() : m_RenderManager(nullptr)//, m_LastFrameTime(0.0f)
+    WindowManager_GLFW::WindowManager_GLFW() : m_RenderManager(nullptr)
+    //, m_LastFrameTime(0.0f)
     {
         //Error callback setup
         glfwSetErrorCallback(ErrorCallback);
@@ -70,15 +71,6 @@ namespace LabRat
         }
 
 
-        // m_UIManager = std::unique_ptr<UIManager>();
-        // if (!m_UIManager)
-        // {
-        //     Utils::Debug::PrintDebugText("UI Manager not set up", Utils::EDMT_Error);
-        //     return false;
-        // }
-
-        //m_UIManager->InitUI(m_MainWindow.get());
-
         std::cout << "m_MainWindow is not null, loading...\n";
 
         //Setup our keycallback function
@@ -117,6 +109,16 @@ namespace LabRat
 
         //Hotfix - we don't want to have lastframetime as 0 as that might make our first deltatime ludicrously high
         m_LastFrameTime = glfwGetTime();
+
+        //Setup, for now an FOV
+        m_MainCamera = std::make_unique<Camera>(
+            45.f, //FOV
+            4.f/3.f, //Aspect Ratio
+            0.1f,   //Near clip
+            100.f, //Far clip
+            glm::vec3(0.f,1.f,0.f),
+            glm::vec3(0.f,0.f,0.f)
+            );
 
         return true;
     }
@@ -169,33 +171,26 @@ namespace LabRat
         //TEMP HACKY IMPLEMENTATION
         glm::vec3 OutPos = glm::vec3(0.f);
 
+        //TODO MOVE THIS IMPL TO THE CAMERA CLASS
+
         if (m_KeyStateTracker[GLFW_KEY_W])
-            OutPos += m_ViewDirection * glm::vec3(m_MoveSpeed);
+            OutPos += m_MainCamera->GetCameraForwardVector();
         if (m_KeyStateTracker[GLFW_KEY_S])
-            OutPos += -m_ViewDirection * glm::vec3(m_MoveSpeed);
+            OutPos += -m_MainCamera->GetCameraForwardVector();
         if (m_KeyStateTracker[GLFW_KEY_A])
-            OutPos += -m_ViewRight * glm::vec3(m_MoveSpeed);
+            OutPos += -m_MainCamera->GetCameraRightVector();
         if (m_KeyStateTracker[GLFW_KEY_D])
-            OutPos += m_ViewRight * glm::vec3(m_MoveSpeed);
+            OutPos += m_MainCamera->GetCameraRightVector();
         if (m_KeyStateTracker[GLFW_KEY_E])
-            OutPos += glm::vec3(0.f,1.f,0.f) * glm::vec3(m_MoveSpeed);
+            OutPos += glm::vec3(0.f,1.f,0.f);
         if (m_KeyStateTracker[GLFW_KEY_Q])
-            OutPos += glm::vec3(0.f,-1.f,0.f) * glm::vec3(m_MoveSpeed);
+            OutPos += glm::vec3(0.f,-1.f,0.f);
 
-        m_ViewPosition += OutPos;
-    }
+        //glm normalize will return an error if this is the case
+        if (OutPos.length() <= 0.f)
+            return;
 
-    auto WindowManager_GLFW::UpdateVectors() -> void
-    {
-        m_ViewDirection = glm::vec3(
-            cos(glm::radians(m_ViewRotation[2])) * cos(glm::radians(m_ViewRotation[1])),
-            sin(glm::radians(m_ViewRotation[1])),
-            sin(glm::radians(m_ViewRotation[2])) * cos(glm::radians(m_ViewRotation[1]))
-        );
-
-        m_ViewRight = glm::normalize(glm::cross(m_ViewDirection, glm::vec3(0.f,1.f,0.f)));
-
-        m_ViewUp = glm::normalize(glm::cross(m_ViewRight, m_ViewDirection));
+        m_MainCamera->SetCameraPosition(m_MainCamera->GetCameraPosition() + (OutPos * m_MoveSpeed));
     }
 
     auto WindowManager_GLFW::ErrorCallback(int Err, const char* Desc)-> void
@@ -214,63 +209,11 @@ namespace LabRat
         }
         else if (action == GLFW_RELEASE)
             m_KeyStateTracker[key] = false;
-
-        // //VERY rudimentary input and movement system
-        //  switch (key)
-        //  {
-        //      case GLFW_KEY_W:
-        //          if (action == GLFW_PRESS)
-        //             m_KeyStateTracker[key] = true;
-        //          else if (action == GLFW_RELEASE)
-        //              m_KeyStateTracker[key] = false;
-        //          break;
-        //      case GLFW_KEY_S:
-        //          if (action == GLFW_PRESS)
-        //              m_KeyStateTracker[GLFW_KEY_W] = true;
-        //          else if (action == GLFW_RELEASE)
-        //              m_KeyStateTracker[GLFW_KEY_W] = false;
-        //          break;
-        //      case GLFW_KEY_A:
-        //          if (action == GLFW_PRESS)
-        //              m_KeyStateTracker[GLFW_KEY_A] = true;
-        //          else if (action == GLFW_RELEASE)
-        //              m_KeyStateTracker[GLFW_KEY_A] = false;
-        //          break;
-        //      case GLFW_KEY_D:
-        //          if (action == GLFW_PRESS)
-        //              m_KeyStateTracker[GLFW_KEY_D] = true;
-        //          else if (action == GLFW_RELEASE)
-        //              m_KeyStateTracker[GLFW_KEY_D] = false;
-        //          break;
-        //      case GLFW_KEY_E:
-        //          if (action == GLFW_PRESS)
-        //              m_KeyStateTracker[GLFW_KEY_E] = true;
-        //          else if (action == GLFW_RELEASE)
-        //              m_KeyStateTracker[GLFW_KEY_E] = false;
-        //          break;
-        //      case GLFW_KEY_Q:
-        //          if (action == GLFW_PRESS)
-        //              m_KeyStateTracker[GLFW_KEY_Q] = true;
-        //          else if (action == GLFW_RELEASE)
-        //              m_KeyStateTracker[GLFW_KEY_Q] = false;
-        //          break;
-        //      case GLFW_KEY_F:
-        //          if (action == GLFW_PRESS)
-        //              m_KeyStateTracker[GLFW_KEY_F] = true;
-        //          else if (action == GLFW_RELEASE)
-        //              m_KeyStateTracker[GLFW_KEY_F] = false;
-        //         break;
-        //      default:
-        //          break;
-         //}
-
-
     }
 
     auto WindowManager_GLFW::MouseCallback(GLFWwindow* window, double XPos, double YPos) -> void
     {
-            //FOR NOW pressing F will let you look around VS use the brush tool
-
+        //FOR NOW pressing F will let you look around VS use the brush tool
 
         //We want to rotate the camera round to face where the mouse cursor directs it...
         glm::vec2 MouseDelta = glm::vec2(XPos, YPos) - m_LastMousePos;
@@ -281,12 +224,13 @@ namespace LabRat
         if (!m_KeyStateTracker[GLFW_KEY_F])
             return;
 
-        m_ViewRotation += glm::vec3(0.f, -MouseDelta.y * m_LookSpeed, MouseDelta.x * m_LookSpeed);
+        glm::vec3 Curr = m_MainCamera->GetCameraRotation();
 
-        m_ViewRotation = glm::vec3(m_ViewRotation.x, std::clamp(m_ViewRotation.y, -85.f, 85.f), m_ViewRotation.z);
+        glm::vec3 Out = glm::vec3(Curr.x, //X
+                                  -MouseDelta.y * m_LookSpeed + Curr.y, //Y
+                                  MouseDelta.x * m_LookSpeed + Curr.z); //Z
 
-
-        UpdateVectors();
+        m_MainCamera->SetCameraRotation(Out);
     }
 
 }
