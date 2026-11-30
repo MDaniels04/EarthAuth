@@ -81,7 +81,7 @@ namespace LabRat
                     const int ZFillHeight = std::trunc(Val * TerrainManager::GetGridSize());
 
                     //If this point should be filled, as the terrain gen dictated
-                    if (ZFillHeight > z_ind) {
+                    //if (ZFillHeight > z_ind) {}
                         // if (ZFillHeight <= z_ind)
                         //     continue; //IOf there shouldn't be material at this point on the map, leave.
 
@@ -110,7 +110,7 @@ namespace LabRat
                         //tell which node we want to delve into...
                         int* Coord = new int[3] {XCoord, YCoord, ZCoord};
                         Insert(Ind, Val, Coord);
-                    }
+
                 }
             }
         }
@@ -160,21 +160,130 @@ namespace LabRat
 
         //uint64_t Out = ileave3(X, Y, Z);
 
+
         unsigned int Out = 0;
 
-        Out += X * 4;
+        // unsigned int Out = 0;
+        //
+        // Out += X * 4;
+        //
+        // Out += std::trunc(Y / 2) * 4 * TerrainManager::GetGridSize();
+        //
+        // if (Y % 2 != 0)
+        //     Out += 2;
+        //
+        // Out += std::trunc(Z/2)  * 2 *  std::pow(TerrainManager::GetGridSize(), 2);
+        //
+        // if (Z % 2 != 0)
+        //     Out += Z;
 
-        Out += std::trunc(Y / 2) * 4 * TerrainManager::GetGridSize();
+        int CurrentDepth = 0;
+        glm::vec3 CurrentCoord = {X, Y, Z};
 
-        if (Y % 2 != 0)
-            Out += 2;
+        int HalfStep = TerrainManager::GetGridSize()*2;
+        while (CurrentDepth <= m_OctreeDepth)
+        {
 
-        Out += std::trunc(Z/2)  * 2 *  std::pow(TerrainManager::GetGridSize(), 2);
+            glm::vec HalfCurrentCoord = CurrentCoord;
 
-        if (Z % 2 != 0)
-            Out += Z;
+            int Offset;
+
+            if (m_OctreeDepth != CurrentDepth)
+            {
+                //Calculate coord in this current node
+                HalfCurrentCoord = {glm::floor(CurrentCoord.x / (2 * (m_OctreeDepth - CurrentDepth ))),
+                                    glm::floor(CurrentCoord.y / (2 * (m_OctreeDepth - CurrentDepth))),
+                                    glm::floor(CurrentCoord.z / (2 * (m_OctreeDepth - CurrentDepth))) };
 
 
+
+
+                //Couldnt do a map, so this is the hackiest of hacky fixes.
+                //I know this is terrible - but im trying to make this as close as possible to my written logic...
+                if (HalfCurrentCoord == glm::vec3(0.f,0.f,0.f))
+                {
+                    Offset = 0; //0
+                }
+                else if (HalfCurrentCoord == glm::vec3(0.f,0.f,1.f))
+                {
+                    Offset =  32; //1
+                }
+                else if (HalfCurrentCoord == glm::vec3(0.f,1.f,0.f))
+                {
+                    Offset = 8;
+                }
+                else if (HalfCurrentCoord == glm::vec3(0.f,1.f,1.f))
+                {
+                    Offset = 40;
+                }
+                else if (HalfCurrentCoord == glm::vec3(1.f,0.f,0.f))
+                {
+                    Offset = 16;
+                }
+                else if (HalfCurrentCoord == glm::vec3(1.f,0.f,1.f))
+                {
+                    Offset = 48;
+                }
+                else if (HalfCurrentCoord == glm::vec3(1.f,1.f,0.f))
+                {
+                    Offset = 24;
+                }
+                else if (HalfCurrentCoord == glm::vec3(1.f,1.f,1.f))
+                {
+                    Offset = 56;
+                }
+            }
+            else
+            {
+                //Couldnt do a map, so this is the hackiest of hacky fixes.
+                //I know this is terrible - but im trying to make this as close as possible to my written logic...
+                if (HalfCurrentCoord == glm::vec3(0.f,0.f,0.f))
+                {
+                    Offset = 0; //0
+                }
+                else if (HalfCurrentCoord == glm::vec3(0.f,0.f,1.f))
+                {
+                    Offset =  1; //1
+                }
+                else if (HalfCurrentCoord == glm::vec3(0.f,1.f,0.f))
+                {
+                    Offset = 2;
+                }
+                else if (HalfCurrentCoord == glm::vec3(0.f,1.f,1.f))
+                {
+                    Offset = 3;
+                }
+                else if (HalfCurrentCoord == glm::vec3(1.f,0.f,0.f))
+                {
+                    Offset = 4;
+                }
+                else if (HalfCurrentCoord == glm::vec3(1.f,0.f,1.f))
+                {
+                    Offset = 5;
+                }
+                else if (HalfCurrentCoord == glm::vec3(1.f,1.f,0.f))
+                {
+                    Offset = 6;
+                }
+                else if (HalfCurrentCoord == glm::vec3(1.f,1.f,1.f))
+                {
+                    Offset = 7;
+                }
+            }
+
+            Out += Offset;
+
+            //This coord corresponds to the offset that we need.
+
+            //Double this current coord to subtract - essentially, we've truncated this from before
+            glm::vec3 Subtract = HalfCurrentCoord * 2.f;
+
+            //Subtract this from current...
+            CurrentCoord -= Subtract;
+
+            ++CurrentDepth;
+            HalfStep /= 8;
+        }
         return Out;
     }
 
