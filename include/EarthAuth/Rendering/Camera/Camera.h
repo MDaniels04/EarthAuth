@@ -57,9 +57,24 @@ namespace LabRat
         auto UpdateVectors() -> void;
 
         /*The view frustum - for frustum culling calculations*/
-        FFrustum m_ViewFrustum;
+        static inline FFrustum m_ViewFrustum = FFrustum();
+
+        /*Is the input cube within our view frustum? Used for frustum culling voxels
+         *i.e.: is it on or forward of the necessary plane
+         * CentrePos -> location in world coords of the cube
+         * CubeSize -> whole size of one side of the cube
+         */
+        static auto bCubeInPlane(const FPlane& Plane, glm::vec3 CentrePos, float CubeSize) -> bool;
+
+
 
     public:
+
+
+        /*
+         * As above, for the whole view frustum
+         */
+        static auto bCubeInFrustum(glm::vec3 CentrePos, float CubeSize) -> bool;
 
         /*GETTERS AND SETTERS*/
         inline auto GetCameraRotation() const -> glm::vec3 { return m_CameraRotation;};

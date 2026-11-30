@@ -71,7 +71,10 @@ namespace LabRat {
         /*Render our SVO - start the DFS algorithm*/
         auto RenderSVO() -> void;
 
-        auto DFSNodes(FSVO_Node* Node) -> void;
+        /*Recursive depth first search algorithm that checks if a subtree is valid and within frustum before rendering children
+         * Depth Count used for calculating the size of the cube we are concerned with
+         */
+        auto DFSNodes(FSVO_Node* Node, int DepthCount) -> void;
 
         /*Render a specific cube, once found in our DFS algo
          * TODO is this passable? We may want to push this to a buffer then send later?

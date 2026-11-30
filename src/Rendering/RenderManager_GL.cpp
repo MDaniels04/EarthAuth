@@ -100,17 +100,28 @@ namespace LabRat
 
     auto RenderManager_GL::RenderSVO() -> void
     {
-        DFSNodes(TerrainManager::m_SVO->m_SVORootNode);
+        DFSNodes(TerrainManager::m_SVO->m_SVORootNode, 0);
     }
 
-    auto RenderManager_GL::DFSNodes(FSVO_Node* Node) -> void
+    auto RenderManager_GL::DFSNodes(FSVO_Node* Node, int DepthCount) -> void
     {
+        //Cube size will be: Whole World Size / (Depth Count * 8)
+
         if (Node == nullptr)
             return;
+
+        int Size = TerrainManager::m_WorldSize;
+        if (DepthCount > 0)
+            Size /= DepthCount * 8;
 
         //OR, if this node is outside of our cameras frustrum we also don't want to render
         //Frustrum culling, yipee!
 
+        //TODO Temp hotfix
+        //const glm::vec3 CoordVec = glm::vec3(Node->m_Coord[0], Node->m_Coord[1], Node->m_Coord[2]);
+
+        // if (!Camera::bCubeInFrustum(CoordVec, Size))
+        //     return;
 
         //If this is a leaf, we want to render this cube TODO NAIVE
         //Else, we want to go deeper (untill we hit a nullptr, indicating that all below area is empty)
@@ -120,7 +131,7 @@ namespace LabRat
 
         for (FSVO_Node* i : Node->m_Children)
             if (i)
-                DFSNodes(i);
+                DFSNodes(i, ++DepthCount);
 
     }
     auto RenderManager_GL::RenderVoxel(int* Coord, int Value) -> void

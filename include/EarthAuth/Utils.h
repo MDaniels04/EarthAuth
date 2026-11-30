@@ -92,6 +92,13 @@ namespace LabRat
 
             //Origin Distance
             float m_ODistance;
+
+            /*Get the euclidean distance from a point to this plane*/
+            auto GetDistanceToPlane(const glm::vec3& Point) const -> float
+            {
+                return glm::dot(m_Normal, Point) - m_ODistance;
+            }
+
         };
 
         /*A frustum - made up of 6 planes*/

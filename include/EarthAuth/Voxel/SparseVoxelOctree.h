@@ -5,6 +5,7 @@
 #pragma once
 
 #include <pch.h>
+#include "glm/glm.hpp"
 
 namespace LabRat
 {
@@ -34,6 +35,9 @@ namespace LabRat
 
         /*TODO NAIVE IMPLEMENTATION - FOR NOW we just store this coord here for use in the renderer, we will later replace with a more elegant less memory wasteful method*/
         int* m_Coord;
+
+        /*Index used for calculating coord - TODO COORD AND INDEX BOTH PRESENT TO TEST IF THE CONVERSION BACK WORKS*/
+        int m_Index;
 
     };
 
@@ -116,6 +120,12 @@ namespace LabRat
 
         /*Calculate index from UNSIGNED input coordinates*/
         auto CalculateIndexFromCoordinate(unsigned int X, unsigned int Y, unsigned int Z) -> unsigned int;
+
+        auto CalculateCoordFromIndex(unsigned int Index) -> glm::vec3;
+
+        // uint64_t ileave3(uint32_t x, uint32_t y, uint32_t z);
+        //
+        // uint64_t ileave_two0(uint32_t input);
 
         //TODO do we need the reverse (i.e.: coord from index?)
     };

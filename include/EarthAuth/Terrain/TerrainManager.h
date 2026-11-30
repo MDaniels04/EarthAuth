@@ -43,7 +43,7 @@ namespace LabRat
     private:
 
         /*The size of the grid we are using - must be  a cube*/
-        static inline unsigned __int16 m_GridSize = 64;
+        static inline unsigned __int16 m_GridSize = 32;
 
         /*Generate the initial perlin noise for the terrain based on input values, and return the output grid*/
         auto GeneratePerlinNoiseForTerrain(const unsigned int Seed, const unsigned __int8 NoiseOctaves) -> double**;
@@ -54,6 +54,9 @@ namespace LabRat
 
 
     public:
+
+        /*TODO ASSUMES UNIT VOXELS*/
+        static inline int m_WorldSize = std::pow(m_GridSize, 3);
 
         /**
          * GETTERS AND SETTERS

@@ -81,8 +81,7 @@ namespace LabRat
                     const int ZFillHeight = std::trunc(Val * TerrainManager::GetGridSize());
 
                     //If this point should be filled, as the terrain gen dictated
-                    if (ZFillHeight > z_ind)
-                    {
+                    if (ZFillHeight > z_ind) {
                         // if (ZFillHeight <= z_ind)
                         //     continue; //IOf there shouldn't be material at this point on the map, leave.
 
@@ -111,7 +110,6 @@ namespace LabRat
                         //tell which node we want to delve into...
                         int* Coord = new int[3] {XCoord, YCoord, ZCoord};
                         Insert(Ind, Val, Coord);
-
                     }
                 }
             }
@@ -159,6 +157,9 @@ namespace LabRat
 
     auto SparseVoxelOctree::CalculateIndexFromCoordinate(unsigned int X, unsigned int Y, unsigned int Z) -> unsigned int
     {
+
+        //uint64_t Out = ileave3(X, Y, Z);
+
         unsigned int Out = 0;
 
         Out += X * 4;
@@ -177,6 +178,38 @@ namespace LabRat
         return Out;
     }
 
+    // interleaves a given number with two zero-bits after each input bit
+    // the first insertion occurs between the least significant bit and the next higher bit
+    // uint64_t SparseVoxelOctree::ileave_two0(uint32_t input)
+    // {
+    //     constexpr size_t numInputs = 3;
+    //     constexpr uint64_t masks[] = {
+    //         0x9249'2492'4924'9249,
+    //         0x30C3'0C30'C30C'30C3,
+    //         0xF00F'00F0'0F00'F00F,
+    //         0x00FF'0000'FF00'00FF,
+    //         0xFFFF'0000'0000'FFFF
+    //       };
+    //
+    //     uint64_t n = input;
+    //     for (int i = 4; i != 1; --i) {
+    //         const auto shift = (numInputs - 1) * (1 << i);
+    //         n |= n << shift;
+    //         n &= masks[i];
+    //     }
+    //
+    //     return n;
+    // }
+    //
+    // uint64_t SparseVoxelOctree::ileave3(uint32_t x, uint32_t y, uint32_t z)
+    // {
+    //     return (ileave_two0(x) << 2) | (ileave_two0(y) << 1) | ileave_two0(z);
+    // }
+
+    auto SparseVoxelOctree::CalculateCoordFromIndex(unsigned int Index) -> glm::vec3
+    {
+
+    }
 
     auto SparseVoxelOctree::ClearSVO(FSVO_Node* Node) -> void
     {
@@ -221,7 +254,7 @@ namespace LabRat
 
         Current->m_Value = 1;
         Current->m_Coord = Coord;
-
+        Current->m_Index = ind;
 
 
 
