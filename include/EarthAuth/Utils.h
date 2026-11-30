@@ -9,6 +9,7 @@
 
 #include <string>
 #include <cstdio>
+#include "glm/glm.hpp" //reliant on glm for now - think it should be platform independent...
 
 namespace LabRat
 {
@@ -87,7 +88,7 @@ namespace LabRat
         {
             //TODO defined as floats for the time being
             //Normal of the plane, x y z
-            float m_Normal[3] = { 0.f, 1.f, 0.f};
+            glm::vec3 m_Normal = { 0.f, 1.f, 0.f};
 
             //Origin Distance
             float m_ODistance;

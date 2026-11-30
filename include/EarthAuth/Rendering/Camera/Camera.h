@@ -51,10 +51,13 @@ namespace LabRat
 
         glm::vec3 m_CameraRightVector;
 
-        FFrustum CreateViewFrustum();
+        auto CreateViewFrustum() -> FFrustum;
 
         /*Update the cameras forward, right, and up vectors*/
         auto UpdateVectors() -> void;
+
+        /*The view frustum - for frustum culling calculations*/
+        FFrustum m_ViewFrustum;
 
     public:
 
